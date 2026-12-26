@@ -1,0 +1,43 @@
+name: Build GCS for macOS Big Sur (Intel)
+
+on:
+  workflow_dispatch:
+    inputs:
+      git_ref:
+        description: 'Branch ou tag do GCS para compilar (ex: master ou v5.28.0)'
+        required: true
+        default: 'v5.28.0'
+      go_version:
+        description: 'Versão do Go (use 1.23 ou 1.24 para evitar exigir macOS 12+)'
+        required: true
+        default: '1.23'
+
+jobs:
+  build:
+    runs-on: macos-13
+    steps:
+      - name: Baixar código-fonte
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.git_ref }}
+
+      - name: Configurar Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ github.event.inputs.go_version }}
+
+      - name: Compilar binário para macOS 11 Intel
+        env:
+          CGO_ENABLED: '1'
+          GOOS: darwin
+          GOARCH: amd64
+          CGO_CFLAGS: '-mmacosx-version-min=11.0'
+          CGO_LDFLAGS: '-mmacosx-version-min=11.0'
+        run: |
+          go build -o gcs .
+
+      - name: Enviar binário como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gcs-macos11-intel
+          path: gcs
