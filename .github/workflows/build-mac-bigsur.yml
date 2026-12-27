@@ -35,6 +35,9 @@ jobs:
           CGO_CFLAGS: '-mmacosx-version-min=11.0'
           CGO_LDFLAGS: '-mmacosx-version-min=11.0'
         run: |
+          go mod edit -dropreplace=github.com/richardwilkes/unison
+          mkdir -p server/frontend/dist
+          touch server/frontend/dist/index.html
           go build -o gcs .
 
       - name: Enviar binário como Artifact
