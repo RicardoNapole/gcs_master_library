@@ -32,12 +32,14 @@ jobs:
           CGO_ENABLED: '1'
           GOOS: darwin
           GOARCH: amd64
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
           CGO_CFLAGS: '-mmacosx-version-min=11.0'
           CGO_LDFLAGS: '-mmacosx-version-min=11.0'
         run: |
           go mod edit -dropreplace=github.com/richardwilkes/unison
-          mkdir -p server/frontend/dist
-          touch server/frontend/dist/index.html
+          mkdir -p server/frontend/dist server/pdf/build server/pdf/web
+          touch server/frontend/dist/index.html server/pdf/build/dummy server/pdf/web/dummy
+          go mod tidy
           go build -o gcs .
 
       - name: Enviar binário como Artifact
